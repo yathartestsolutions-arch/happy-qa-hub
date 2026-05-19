@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const LeadSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -13,22 +15,43 @@ const LeadSchema = z.object({
   recaptchaToken: z.string().optional(),
 });
 
-async function verifyRecaptcha(token: string | undefined): Promise<void> {
+type RecaptchaResult = {
+  success: boolean | null;
+  score: number | null;
+  action: string | null;
+  errorCodes: string[];
+};
+
+const SPAM_THRESHOLD = 0.5;
+
+async function verifyRecaptcha(token: string | undefined): Promise<RecaptchaResult> {
   const secret = process.env.RECAPTCHA_SECRET_KEY;
-  if (!secret) return; // not configured — skip
+  if (!secret) return { success: null, score: null, action: null, errorCodes: [] };
   if (!token) throw new Error("Missing reCAPTCHA token");
   const res = await fetch("https://www.google.com/recaptcha/api/siteverify", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ secret, response: token }),
   });
-  const data = (await res.json()) as { success: boolean; score?: number; "error-codes"?: string[] };
+  const data = (await res.json()) as {
+    success: boolean;
+    score?: number;
+    action?: string;
+    "error-codes"?: string[];
+  };
+  const result: RecaptchaResult = {
+    success: data.success,
+    score: typeof data.score === "number" ? data.score : null,
+    action: data.action ?? null,
+    errorCodes: data["error-codes"] ?? [],
+  };
   if (!data.success) {
-    throw new Error(`reCAPTCHA verification failed: ${(data["error-codes"] || []).join(", ")}`);
+    throw Object.assign(new Error(`reCAPTCHA verification failed: ${result.errorCodes.join(", ")}`), { recaptcha: result });
   }
-  if (typeof data.score === "number" && data.score < 0.5) {
-    throw new Error("reCAPTCHA score too low — submission flagged as spam.");
+  if (result.score !== null && result.score < SPAM_THRESHOLD) {
+    throw Object.assign(new Error("reCAPTCHA score too low — submission flagged as spam."), { recaptcha: result });
   }
+  return result;
 }
 
 const GATEWAY = "https://connector-gateway.lovable.dev/google_mail/gmail/v1";
