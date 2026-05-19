@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Mail, MapPin, Send } from "lucide-react";
+import { Mail, MapPin, Send, Loader2 } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { submitLead } from "@/lib/lead.functions";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -16,8 +18,38 @@ export const Route = createFileRoute("/contact")({
   component: ContactPage,
 });
 
+type Status = "idle" | "sending" | "sent" | "error";
+
 function ContactPage() {
-  const [sent, setSent] = useState(false);
+  const send = useServerFn(submitLead);
+  const [status, setStatus] = useState<Status>("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setStatus("sending");
+    setError(null);
+    const fd = new FormData(e.currentTarget);
+    const payload = {
+      name: String(fd.get("name") || ""),
+      email: String(fd.get("email") || ""),
+      company: String(fd.get("company") || ""),
+      phone: String(fd.get("phone") || ""),
+      services: String(fd.get("services") || ""),
+      budget: String(fd.get("budget") || ""),
+      timeline: String(fd.get("timeline") || ""),
+      message: String(fd.get("message") || ""),
+    };
+    try {
+      await send({ data: payload });
+      setStatus("sent");
+      (e.target as HTMLFormElement).reset();
+    } catch (err) {
+      setStatus("error");
+      setError(err instanceof Error ? err.message : "Something went wrong");
+    }
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -33,30 +65,70 @@ function ContactPage() {
             <div className="flex items-center gap-3 text-muted-foreground"><MapPin className="h-4 w-4 text-primary" /> Remote-first · EU & US time zones</div>
           </div>
         </div>
-        <form
-          onSubmit={(e) => { e.preventDefault(); setSent(true); }}
-          className="p-8 rounded-3xl border border-border bg-card space-y-5"
-        >
+        <form onSubmit={onSubmit} className="p-8 rounded-3xl border border-border bg-card space-y-5">
           <div className="grid sm:grid-cols-2 gap-4">
             <Field label="Name" name="name" required />
             <Field label="Work email" name="email" type="email" required />
           </div>
-          <Field label="Company" name="company" />
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Field label="Company" name="company" />
+            <Field label="Phone (optional)" name="phone" />
+          </div>
           <div>
-            <label className="text-sm font-medium">How can we help?</label>
+            <label htmlFor="services" className="text-sm font-medium">Services of interest</label>
+            <input
+              id="services"
+              name="services"
+              placeholder="e.g. Automation, API Testing, Performance"
+              className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary transition-colors"
+            />
+          </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="budget" className="text-sm font-medium">Budget range</label>
+              <select id="budget" name="budget" className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary transition-colors">
+                <option value="">Select…</option>
+                <option>Under $5k</option>
+                <option>$5k – $15k</option>
+                <option>$15k – $50k</option>
+                <option>$50k+</option>
+                <option>Not sure yet</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="timeline" className="text-sm font-medium">Timeline</label>
+              <select id="timeline" name="timeline" className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary transition-colors">
+                <option value="">Select…</option>
+                <option>ASAP</option>
+                <option>Within 1 month</option>
+                <option>1 – 3 months</option>
+                <option>Exploring</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label htmlFor="message" className="text-sm font-medium">Project details</label>
             <textarea
+              id="message"
+              name="message"
               required
               rows={5}
               className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary transition-colors resize-none"
-              placeholder="Tell us about your product, team size, and current QA setup..."
+              placeholder="Tell us about your product, team size, current QA setup, and what you're trying to achieve..."
             />
           </div>
           <button
             type="submit"
-            className="inline-flex h-12 items-center gap-2 px-6 rounded-full bg-foreground text-background font-medium hover:opacity-90 transition-opacity"
+            disabled={status === "sending"}
+            className="inline-flex h-12 items-center gap-2 px-6 rounded-full bg-foreground text-background font-medium hover:opacity-90 transition-opacity disabled:opacity-60"
           >
-            {sent ? "Thanks — we'll be in touch" : <>Send message <Send className="h-4 w-4" /></>}
+            {status === "sending" ? <>Sending <Loader2 className="h-4 w-4 animate-spin" /></>
+              : status === "sent" ? "Thanks — we'll be in touch"
+              : <>Send message <Send className="h-4 w-4" /></>}
           </button>
+          {status === "error" && (
+            <p className="text-sm text-red-600">{error ?? "Failed to send. Please try again."}</p>
+          )}
         </form>
       </main>
       <Footer />
