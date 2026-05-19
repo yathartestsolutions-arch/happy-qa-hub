@@ -5,6 +5,7 @@ import { Mail, MapPin, Send, Loader2 } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { submitLead } from "@/lib/lead.functions";
+import { executeRecaptcha, isRecaptchaEnabled } from "@/lib/recaptcha";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -41,7 +42,8 @@ function ContactPage() {
       message: String(fd.get("message") || ""),
     };
     try {
-      await send({ data: payload });
+      const recaptchaToken = (await executeRecaptcha("contact_submit")) ?? undefined;
+      await send({ data: { ...payload, recaptchaToken } });
       setStatus("sent");
       (e.target as HTMLFormElement).reset();
     } catch (err) {
@@ -128,6 +130,14 @@ function ContactPage() {
           </button>
           {status === "error" && (
             <p className="text-sm text-red-600">{error ?? "Failed to send. Please try again."}</p>
+          )}
+          {isRecaptchaEnabled() && (
+            <p className="text-xs text-muted-foreground">
+              Protected by reCAPTCHA — Google's{" "}
+              <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" className="underline hover:text-foreground">Privacy Policy</a>{" "}
+              and{" "}
+              <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer" className="underline hover:text-foreground">Terms</a> apply.
+            </p>
           )}
         </form>
       </main>
