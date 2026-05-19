@@ -14,7 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      leads: {
+        Row: {
+          budget: string | null
+          company: string | null
+          created_at: string
+          email: string
+          id: string
+          ip_address: string | null
+          message: string
+          name: string
+          phone: string | null
+          recaptcha_action: string | null
+          recaptcha_score: number | null
+          recaptcha_success: boolean | null
+          services: string | null
+          timeline: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          budget?: string | null
+          company?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          ip_address?: string | null
+          message: string
+          name: string
+          phone?: string | null
+          recaptcha_action?: string | null
+          recaptcha_score?: number | null
+          recaptcha_success?: boolean | null
+          services?: string | null
+          timeline?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          budget?: string | null
+          company?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          ip_address?: string | null
+          message?: string
+          name?: string
+          phone?: string | null
+          recaptcha_action?: string | null
+          recaptcha_score?: number | null
+          recaptcha_success?: boolean | null
+          services?: string | null
+          timeline?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
