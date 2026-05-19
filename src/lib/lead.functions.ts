@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const LeadSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -13,22 +15,43 @@ const LeadSchema = z.object({
   recaptchaToken: z.string().optional(),
 });
 
-async function verifyRecaptcha(token: string | undefined): Promise<void> {
+type RecaptchaResult = {
+  success: boolean | null;
+  score: number | null;
+  action: string | null;
+  errorCodes: string[];
+};
+
+const SPAM_THRESHOLD = 0.5;
+
+async function verifyRecaptcha(token: string | undefined): Promise<RecaptchaResult> {
   const secret = process.env.RECAPTCHA_SECRET_KEY;
-  if (!secret) return; // not configured — skip
+  if (!secret) return { success: null, score: null, action: null, errorCodes: [] };
   if (!token) throw new Error("Missing reCAPTCHA token");
   const res = await fetch("https://www.google.com/recaptcha/api/siteverify", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ secret, response: token }),
   });
-  const data = (await res.json()) as { success: boolean; score?: number; "error-codes"?: string[] };
+  const data = (await res.json()) as {
+    success: boolean;
+    score?: number;
+    action?: string;
+    "error-codes"?: string[];
+  };
+  const result: RecaptchaResult = {
+    success: data.success,
+    score: typeof data.score === "number" ? data.score : null,
+    action: data.action ?? null,
+    errorCodes: data["error-codes"] ?? [],
+  };
   if (!data.success) {
-    throw new Error(`reCAPTCHA verification failed: ${(data["error-codes"] || []).join(", ")}`);
+    throw Object.assign(new Error(`reCAPTCHA verification failed: ${result.errorCodes.join(", ")}`), { recaptcha: result });
   }
-  if (typeof data.score === "number" && data.score < 0.5) {
-    throw new Error("reCAPTCHA score too low — submission flagged as spam.");
+  if (result.score !== null && result.score < SPAM_THRESHOLD) {
+    throw Object.assign(new Error("reCAPTCHA score too low — submission flagged as spam."), { recaptcha: result });
   }
+  return result;
 }
 
 const GATEWAY = "https://connector-gateway.lovable.dev/google_mail/gmail/v1";
@@ -59,7 +82,26 @@ function esc(s: string) {
 export const submitLead = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => LeadSchema.parse(input))
   .handler(async ({ data }) => {
-    await verifyRecaptcha(data.recaptchaToken);
+    const userAgent = getRequestHeader("user-agent") ?? null;
+    const ipAddress = getRequestIP({ xForwardedFor: true }) ?? null;
+
+    let recaptcha: RecaptchaResult;
+    try {
+      recaptcha = await verifyRecaptcha(data.recaptchaToken);
+    } catch (err) {
+      // Persist the blocked attempt for trend analysis, then rethrow.
+      const captured = (err as { recaptcha?: RecaptchaResult }).recaptcha ?? {
+        success: false, score: null, action: null, errorCodes: [],
+      };
+      await persistLead(data, captured, userAgent, ipAddress).catch((e) =>
+        console.error("Failed to log blocked lead:", e),
+      );
+      throw err;
+    }
+
+    // Save to database first so we never lose a lead even if email fails.
+    await persistLead(data, recaptcha, userAgent, ipAddress);
+
     const LOVABLE_API_KEY = process.env.LOVABLE_API_KEY;
     const GOOGLE_MAIL_API_KEY = process.env.GOOGLE_MAIL_API_KEY;
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
@@ -71,7 +113,6 @@ export const submitLead = createServerFn({ method: "POST" })
       "Content-Type": "application/json",
     };
 
-    // Look up the connected Gmail address to use as both sender and recipient
     const profileRes = await fetch(`${GATEWAY}/users/me/profile`, { headers });
     if (!profileRes.ok) {
       throw new Error(`Failed to read Gmail profile [${profileRes.status}]: ${await profileRes.text()}`);
@@ -90,6 +131,7 @@ export const submitLead = createServerFn({ method: "POST" })
           ${data.services ? row("Services", data.services) : ""}
           ${data.budget ? row("Budget", data.budget) : ""}
           ${data.timeline ? row("Timeline", data.timeline) : ""}
+          ${recaptcha.score !== null ? row("reCAPTCHA score", recaptcha.score.toFixed(2)) : ""}
         </table>
         <h3 style="margin:24px 0 8px;font-size:15px">Message</h3>
         <div style="white-space:pre-wrap;padding:12px 14px;background:#f6f7f9;border-radius:8px">${esc(data.message)}</div>
@@ -110,11 +152,36 @@ export const submitLead = createServerFn({ method: "POST" })
       body: JSON.stringify({ raw }),
     });
     if (!sendRes.ok) {
+      // Email failed but the lead is already saved — surface error.
       throw new Error(`Gmail send failed [${sendRes.status}]: ${await sendRes.text()}`);
     }
 
     return { ok: true };
   });
+
+async function persistLead(
+  data: z.infer<typeof LeadSchema>,
+  recaptcha: RecaptchaResult,
+  userAgent: string | null,
+  ipAddress: string | null,
+) {
+  const { error } = await supabaseAdmin.from("leads").insert({
+    name: data.name,
+    email: data.email,
+    company: data.company || null,
+    phone: data.phone || null,
+    services: data.services || null,
+    budget: data.budget || null,
+    timeline: data.timeline || null,
+    message: data.message,
+    recaptcha_score: recaptcha.score,
+    recaptcha_success: recaptcha.success,
+    recaptcha_action: recaptcha.action,
+    user_agent: userAgent,
+    ip_address: ipAddress,
+  });
+  if (error) throw new Error(`Failed to save lead: ${error.message}`);
+}
 
 function row(label: string, value: string) {
   return `<tr>
