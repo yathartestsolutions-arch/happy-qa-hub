@@ -1,0 +1,104 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+const LeadSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  email: z.string().trim().email().max(200),
+  company: z.string().trim().max(160).optional().default(""),
+  phone: z.string().trim().max(40).optional().default(""),
+  services: z.string().trim().max(400).optional().default(""),
+  budget: z.string().trim().max(80).optional().default(""),
+  timeline: z.string().trim().max(80).optional().default(""),
+  message: z.string().trim().min(1).max(4000),
+});
+
+const GATEWAY = "https://connector-gateway.lovable.dev/google_mail/gmail/v1";
+
+function encodeRFC2822(to: string, from: string, subject: string, html: string, replyTo: string) {
+  const lines = [
+    `To: ${to}`,
+    `From: ${from}`,
+    `Reply-To: ${replyTo}`,
+    `Subject: ${subject}`,
+    "MIME-Version: 1.0",
+    'Content-Type: text/html; charset="UTF-8"',
+    "",
+    html,
+  ].join("\r\n");
+  // base64url encode
+  return Buffer.from(lines, "utf-8")
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+function esc(s: string) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+}
+
+export const submitLead = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => LeadSchema.parse(input))
+  .handler(async ({ data }) => {
+    const LOVABLE_API_KEY = process.env.LOVABLE_API_KEY;
+    const GOOGLE_MAIL_API_KEY = process.env.GOOGLE_MAIL_API_KEY;
+    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+    if (!GOOGLE_MAIL_API_KEY) throw new Error("GOOGLE_MAIL_API_KEY is not configured");
+
+    const headers = {
+      Authorization: `Bearer ${LOVABLE_API_KEY}`,
+      "X-Connection-Api-Key": GOOGLE_MAIL_API_KEY,
+      "Content-Type": "application/json",
+    };
+
+    // Look up the connected Gmail address to use as both sender and recipient
+    const profileRes = await fetch(`${GATEWAY}/users/me/profile`, { headers });
+    if (!profileRes.ok) {
+      throw new Error(`Failed to read Gmail profile [${profileRes.status}]: ${await profileRes.text()}`);
+    }
+    const { emailAddress } = (await profileRes.json()) as { emailAddress: string };
+
+    const subject = `New Qualyx lead — ${data.name}${data.company ? ` (${data.company})` : ""}`;
+    const html = `
+      <div style="font-family:Arial,sans-serif;font-size:14px;color:#111;line-height:1.55;max-width:560px">
+        <h2 style="margin:0 0 16px;font-size:18px">New contact form submission</h2>
+        <table style="border-collapse:collapse;width:100%">
+          ${row("Name", data.name)}
+          ${row("Email", data.email)}
+          ${data.company ? row("Company", data.company) : ""}
+          ${data.phone ? row("Phone", data.phone) : ""}
+          ${data.services ? row("Services", data.services) : ""}
+          ${data.budget ? row("Budget", data.budget) : ""}
+          ${data.timeline ? row("Timeline", data.timeline) : ""}
+        </table>
+        <h3 style="margin:24px 0 8px;font-size:15px">Message</h3>
+        <div style="white-space:pre-wrap;padding:12px 14px;background:#f6f7f9;border-radius:8px">${esc(data.message)}</div>
+        <p style="margin-top:24px;color:#777;font-size:12px">Sent from the Qualyx contact form.</p>
+      </div>`;
+
+    const raw = encodeRFC2822(
+      emailAddress,
+      `Qualyx Website <${emailAddress}>`,
+      subject,
+      html,
+      data.email,
+    );
+
+    const sendRes = await fetch(`${GATEWAY}/users/me/messages/send`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ raw }),
+    });
+    if (!sendRes.ok) {
+      throw new Error(`Gmail send failed [${sendRes.status}]: ${await sendRes.text()}`);
+    }
+
+    return { ok: true };
+  });
+
+function row(label: string, value: string) {
+  return `<tr>
+    <td style="padding:6px 12px 6px 0;color:#666;vertical-align:top;width:110px">${esc(label)}</td>
+    <td style="padding:6px 0;color:#111">${esc(value)}</td>
+  </tr>`;
+}
