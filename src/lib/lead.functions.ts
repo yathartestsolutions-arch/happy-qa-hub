@@ -10,7 +10,26 @@ const LeadSchema = z.object({
   budget: z.string().trim().max(80).optional().default(""),
   timeline: z.string().trim().max(80).optional().default(""),
   message: z.string().trim().min(1).max(4000),
+  recaptchaToken: z.string().optional(),
 });
+
+async function verifyRecaptcha(token: string | undefined): Promise<void> {
+  const secret = process.env.RECAPTCHA_SECRET_KEY;
+  if (!secret) return; // not configured — skip
+  if (!token) throw new Error("Missing reCAPTCHA token");
+  const res = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ secret, response: token }),
+  });
+  const data = (await res.json()) as { success: boolean; score?: number; "error-codes"?: string[] };
+  if (!data.success) {
+    throw new Error(`reCAPTCHA verification failed: ${(data["error-codes"] || []).join(", ")}`);
+  }
+  if (typeof data.score === "number" && data.score < 0.5) {
+    throw new Error("reCAPTCHA score too low — submission flagged as spam.");
+  }
+}
 
 const GATEWAY = "https://connector-gateway.lovable.dev/google_mail/gmail/v1";
 
