@@ -82,7 +82,26 @@ function esc(s: string) {
 export const submitLead = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => LeadSchema.parse(input))
   .handler(async ({ data }) => {
-    await verifyRecaptcha(data.recaptchaToken);
+    const userAgent = getRequestHeader("user-agent") ?? null;
+    const ipAddress = getRequestIP({ xForwardedFor: true }) ?? null;
+
+    let recaptcha: RecaptchaResult;
+    try {
+      recaptcha = await verifyRecaptcha(data.recaptchaToken);
+    } catch (err) {
+      // Persist the blocked attempt for trend analysis, then rethrow.
+      const captured = (err as { recaptcha?: RecaptchaResult }).recaptcha ?? {
+        success: false, score: null, action: null, errorCodes: [],
+      };
+      await persistLead(data, captured, userAgent, ipAddress).catch((e) =>
+        console.error("Failed to log blocked lead:", e),
+      );
+      throw err;
+    }
+
+    // Save to database first so we never lose a lead even if email fails.
+    await persistLead(data, recaptcha, userAgent, ipAddress);
+
     const LOVABLE_API_KEY = process.env.LOVABLE_API_KEY;
     const GOOGLE_MAIL_API_KEY = process.env.GOOGLE_MAIL_API_KEY;
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
@@ -94,7 +113,6 @@ export const submitLead = createServerFn({ method: "POST" })
       "Content-Type": "application/json",
     };
 
-    // Look up the connected Gmail address to use as both sender and recipient
     const profileRes = await fetch(`${GATEWAY}/users/me/profile`, { headers });
     if (!profileRes.ok) {
       throw new Error(`Failed to read Gmail profile [${profileRes.status}]: ${await profileRes.text()}`);
@@ -113,6 +131,7 @@ export const submitLead = createServerFn({ method: "POST" })
           ${data.services ? row("Services", data.services) : ""}
           ${data.budget ? row("Budget", data.budget) : ""}
           ${data.timeline ? row("Timeline", data.timeline) : ""}
+          ${recaptcha.score !== null ? row("reCAPTCHA score", recaptcha.score.toFixed(2)) : ""}
         </table>
         <h3 style="margin:24px 0 8px;font-size:15px">Message</h3>
         <div style="white-space:pre-wrap;padding:12px 14px;background:#f6f7f9;border-radius:8px">${esc(data.message)}</div>
@@ -133,11 +152,36 @@ export const submitLead = createServerFn({ method: "POST" })
       body: JSON.stringify({ raw }),
     });
     if (!sendRes.ok) {
+      // Email failed but the lead is already saved — surface error.
       throw new Error(`Gmail send failed [${sendRes.status}]: ${await sendRes.text()}`);
     }
 
     return { ok: true };
   });
+
+async function persistLead(
+  data: z.infer<typeof LeadSchema>,
+  recaptcha: RecaptchaResult,
+  userAgent: string | null,
+  ipAddress: string | null,
+) {
+  const { error } = await supabaseAdmin.from("leads").insert({
+    name: data.name,
+    email: data.email,
+    company: data.company || null,
+    phone: data.phone || null,
+    services: data.services || null,
+    budget: data.budget || null,
+    timeline: data.timeline || null,
+    message: data.message,
+    recaptcha_score: recaptcha.score,
+    recaptcha_success: recaptcha.success,
+    recaptcha_action: recaptcha.action,
+    user_agent: userAgent,
+    ip_address: ipAddress,
+  });
+  if (error) throw new Error(`Failed to save lead: ${error.message}`);
+}
 
 function row(label: string, value: string) {
   return `<tr>
