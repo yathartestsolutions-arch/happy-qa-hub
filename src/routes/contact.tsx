@@ -131,6 +131,14 @@ function ContactPage() {
           {status === "error" && (
             <p className="text-sm text-red-600">{error ?? "Failed to send. Please try again."}</p>
           )}
+          {isRecaptchaEnabled() && (
+            <p className="text-xs text-muted-foreground">
+              Protected by reCAPTCHA — Google's{" "}
+              <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" className="underline hover:text-foreground">Privacy Policy</a>{" "}
+              and{" "}
+              <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer" className="underline hover:text-foreground">Terms</a> apply.
+            </p>
+          )}
         </form>
       </main>
       <Footer />
