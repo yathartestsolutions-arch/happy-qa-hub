@@ -42,7 +42,8 @@ function ContactPage() {
       message: String(fd.get("message") || ""),
     };
     try {
-      await send({ data: payload });
+      const recaptchaToken = (await executeRecaptcha("contact_submit")) ?? undefined;
+      await send({ data: { ...payload, recaptchaToken } });
       setStatus("sent");
       (e.target as HTMLFormElement).reset();
     } catch (err) {
