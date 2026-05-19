@@ -5,6 +5,7 @@ import { Mail, MapPin, Send, Loader2 } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { submitLead } from "@/lib/lead.functions";
+import { executeRecaptcha, isRecaptchaEnabled } from "@/lib/recaptcha";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
