@@ -63,8 +63,8 @@ function ContactPage() {
             Tell us about your product. We'll reply within one working day with next steps.
           </p>
           <div className="mt-10 space-y-4 text-sm">
-            <div className="flex items-center gap-3 text-muted-foreground"><Mail className="h-4 w-4 text-primary" /> hello@qualyx.io</div>
-            <div className="flex items-center gap-3 text-muted-foreground"><MapPin className="h-4 w-4 text-primary" /> Remote-first · EU & US time zones</div>
+            <div className="flex items-center gap-3 text-muted-foreground"><Mail className="h-4 w-4 text-primary" /><span>hello@qualyx.io</span></div>
+            <div className="flex items-center gap-3 text-muted-foreground"><MapPin className="h-4 w-4 text-primary" /><span>Remote-first · EU &amp; US time zones</span></div>
           </div>
         </div>
         <form onSubmit={onSubmit} className="p-8 rounded-3xl border border-border bg-card space-y-5">
