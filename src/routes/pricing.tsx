@@ -6,9 +6,9 @@ import { Footer } from "@/components/site/Footer";
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: "Pricing — Qualyx QA Services" },
+      { title: "Pricing — Yathar Test QA Services" },
       { name: "description", content: "Flexible QA engagements: project-based audits, monthly retainers and embedded teams." },
-      { property: "og:title", content: "Pricing — Qualyx QA Services" },
+      { property: "og:title", content: "Pricing — Yathar Test QA Services" },
       { property: "og:description", content: "Audit, retainer or embedded QA — pick the engagement that fits." },
     ],
   }),

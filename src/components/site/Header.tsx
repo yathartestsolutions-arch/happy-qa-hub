@@ -9,7 +9,7 @@ export function Header() {
           <div className="h-8 w-8 rounded-lg bg-[image:var(--gradient-primary)] grid place-items-center text-primary-foreground">
             <CheckCircle2 className="h-4 w-4" />
           </div>
-          <span className="font-display font-semibold text-lg tracking-tight">Qualyx</span>
+          <span className="font-display font-semibold text-lg tracking-tight">Yathar Test</span>
         </Link>
         <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
           <Link to="/services" className="hover:text-foreground transition-colors">Services</Link>
