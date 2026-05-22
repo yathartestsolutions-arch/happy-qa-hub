@@ -13,8 +13,8 @@ export function LogoMark({ className }: LogoProps) {
     >
       <defs>
         <linearGradient id="yt-logo-grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="hsl(var(--primary) / 1)" />
-          <stop offset="100%" stopColor="hsl(var(--primary) / 0.55)" />
+          <stop offset="0%" stopColor="var(--primary)" />
+          <stop offset="100%" stopColor="var(--primary-glow, var(--primary))" stopOpacity="0.75" />
         </linearGradient>
       </defs>
       <rect width="32" height="32" rx="9" fill="url(#yt-logo-grad)" />
