@@ -3,10 +3,10 @@ type LogoProps = {
 };
 
 /**
- * Yathar Test logomark — a stylized butterfly with an arrow tip on the
- * upper-right wing, hinting at testing/QA velocity. Deep navy wings with a
- * gold central body. Designed as inline SVG so it inherits currentColor and
- * scales crisply at any size.
+ * Yathar Test logomark — a clearly readable butterfly silhouette.
+ * Two rounded wing pairs (upper + lower) in navy, a gold central body,
+ * and antennae. The upper-right wing tapers into an arrow tip to hint at
+ * QA velocity without breaking the butterfly read.
  */
 export function LogoMark({ className }: LogoProps) {
   return (
@@ -18,38 +18,61 @@ export function LogoMark({ className }: LogoProps) {
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="yt-wing" x1="8" y1="10" x2="56" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="oklch(0.42 0.13 255)" />
-          <stop offset="100%" stopColor="oklch(0.28 0.11 260)" />
+        <linearGradient id="yt-wing-l" x1="4" y1="14" x2="32" y2="52" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="oklch(0.45 0.13 255)" />
+          <stop offset="100%" stopColor="oklch(0.26 0.11 260)" />
         </linearGradient>
-        <linearGradient id="yt-body" x1="32" y1="14" x2="32" y2="50" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="oklch(0.82 0.14 85)" />
-          <stop offset="100%" stopColor="oklch(0.62 0.13 70)" />
+        <linearGradient id="yt-wing-r" x1="32" y1="14" x2="60" y2="52" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="oklch(0.45 0.13 255)" />
+          <stop offset="100%" stopColor="oklch(0.26 0.11 260)" />
+        </linearGradient>
+        <linearGradient id="yt-body" x1="32" y1="12" x2="32" y2="54" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="oklch(0.85 0.14 88)" />
+          <stop offset="100%" stopColor="oklch(0.6 0.13 70)" />
         </linearGradient>
       </defs>
 
-      {/* Left wing */}
+      {/* LEFT WINGS — upper lobe + lower lobe */}
       <path
-        d="M30 18 C 18 12, 8 18, 8 30 C 8 42, 18 48, 28 44 C 24 38, 24 30, 30 26 Z"
-        fill="url(#yt-wing)"
+        d="M30 22
+           C 22 10, 8 10, 5 20
+           C 3 28, 10 32, 18 30
+           C 12 34, 8 40, 10 48
+           C 14 56, 26 54, 30 44
+           Z"
+        fill="url(#yt-wing-l)"
       />
-      {/* Right wing with arrow tip */}
+
+      {/* RIGHT WINGS — upper lobe ends in an arrow tip */}
       <path
-        d="M34 18 C 44 12, 54 16, 56 24 L 50 24 L 56 30 L 50 36 L 56 36 C 54 44, 44 48, 36 44 C 40 38, 40 30, 34 26 Z"
-        fill="url(#yt-wing)"
+        d="M34 22
+           C 40 12, 50 10, 56 14
+           L 50 16
+           L 60 22
+           L 52 26
+           C 50 30, 44 32, 38 30
+           C 50 32, 56 40, 54 48
+           C 50 56, 38 54, 34 44
+           Z"
+        fill="url(#yt-wing-r)"
       />
-      {/* Central body — gold accent */}
+
+      {/* BODY — gold tapered oval */}
+      <ellipse cx="32" cy="34" rx="3" ry="14" fill="url(#yt-body)" />
+      <circle cx="32" cy="20" r="3" fill="url(#yt-body)" />
+
+      {/* ANTENNAE */}
       <path
-        d="M32 14 C 29 22, 29 32, 32 42 C 35 32, 35 22, 32 14 Z"
-        fill="url(#yt-body)"
-      />
-      {/* Antennae */}
-      <path
-        d="M32 16 C 30 12, 27 11, 25 12 M32 16 C 34 12, 37 11, 39 12"
-        stroke="url(#yt-body)"
+        d="M32 19 C 30 14, 28 12, 25 11"
+        stroke="oklch(0.6 0.13 70)"
         strokeWidth="1.6"
         strokeLinecap="round"
-        fill="none"
+      />
+      <path
+        d="M32 19 C 34 14, 36 12, 39 11"
+        stroke="oklch(0.6 0.13 70)"
+        strokeWidth="1.6"
+        strokeLinecap="round"
       />
     </svg>
   );
@@ -59,7 +82,7 @@ export function Wordmark({ className }: LogoProps) {
   return (
     <span className={`inline-flex flex-col leading-none ${className ?? ""}`}>
       <span className="font-display font-semibold tracking-tight">Yathar Test</span>
-      <span className="font-sans text-[0.6em] tracking-[0.18em] uppercase text-muted-foreground mt-0.5">
+      <span className="font-sans text-[0.55em] tracking-[0.18em] uppercase text-muted-foreground mt-1">
         Smart Testing Solutions
       </span>
     </span>
