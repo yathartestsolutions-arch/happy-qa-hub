@@ -6,9 +6,9 @@ export function Footer() {
     <footer className="border-t border-border/60 mt-32">
       <div className="mx-auto max-w-7xl px-6 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
-          <div className="flex items-center gap-2.5">
-            <LogoMark className="h-7 w-7" />
-            <Wordmark className="text-base" />
+          <div className="flex items-center gap-3">
+            <LogoMark className="h-11 w-11" />
+            <Wordmark className="text-lg" />
           </div>
           <p className="text-sm text-muted-foreground mt-2">Quality engineering for teams that ship.</p>
         </div>

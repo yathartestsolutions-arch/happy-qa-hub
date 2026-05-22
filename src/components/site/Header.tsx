@@ -4,10 +4,10 @@ import { LogoMark, Wordmark } from "./Logo";
 export function Header() {
   return (
     <header className="sticky top-0 z-50 backdrop-blur-xl bg-background/70 border-b border-border/60">
-      <div className="mx-auto max-w-7xl px-6 h-16 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <LogoMark className="h-8 w-8 transition-transform group-hover:rotate-[-6deg]" />
-          <Wordmark className="text-lg" />
+      <div className="mx-auto max-w-7xl px-6 h-20 flex items-center justify-between">
+        <Link to="/" className="flex items-center gap-3 group">
+          <LogoMark className="h-12 w-12 transition-transform group-hover:rotate-[-6deg]" />
+          <Wordmark className="text-xl" />
         </Link>
         <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
           <Link to="/services" className="hover:text-foreground transition-colors">Services</Link>
