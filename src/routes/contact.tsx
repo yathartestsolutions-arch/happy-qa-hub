@@ -10,10 +10,10 @@ import { executeRecaptcha, isRecaptchaEnabled } from "@/lib/recaptcha";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — Qualyx" },
-      { name: "description", content: "Book a free QA audit or scoping call with the Qualyx team." },
-      { property: "og:title", content: "Contact — Qualyx" },
-      { property: "og:description", content: "Book a free QA audit with the Qualyx team." },
+      { title: "Contact — Yathar Test" },
+      { name: "description", content: "Book a free QA audit or scoping call with the Yathar Test team." },
+      { property: "og:title", content: "Contact — Yathar Test" },
+      { property: "og:description", content: "Book a free QA audit with the Yathar Test team." },
     ],
   }),
   component: ContactPage,

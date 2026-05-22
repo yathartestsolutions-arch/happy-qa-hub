@@ -9,9 +9,9 @@ import { services } from "@/lib/services";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Qualyx — QA & Quality Engineering Services" },
+      { title: "Yathar Test — QA & Quality Engineering Services" },
       { name: "description", content: "End-to-end QA services: automation, manual, performance, security, accessibility and AI-powered testing for teams that ship fast." },
-      { property: "og:title", content: "Qualyx — QA & Quality Engineering Services" },
+      { property: "og:title", content: "Yathar Test — QA & Quality Engineering Services" },
       { property: "og:description", content: "Ship faster with confidence. Embedded QA engineers, automation and consulting." },
     ],
   }),
@@ -53,7 +53,7 @@ function Hero() {
             <span className="text-primary">without the regressions.</span>
           </h1>
           <p className="mt-6 text-lg text-muted-foreground max-w-xl leading-relaxed">
-            Qualyx is a dedicated QA partner that plugs into your team — automation, manual, performance, security and accessibility testing under one roof.
+            Yathar Test is a dedicated QA partner that plugs into your team — automation, manual, performance, security and accessibility testing under one roof.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link

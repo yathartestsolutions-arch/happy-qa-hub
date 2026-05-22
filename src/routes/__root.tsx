@@ -72,10 +72,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Qualyx — QA & Quality Engineering Services" },
+      { title: "Yathar Test — QA & Quality Engineering Services" },
       { name: "description", content: "End-to-end QA services: automation, manual, performance, security and AI-powered testing." },
-      { name: "author", content: "Qualyx" },
-      { property: "og:title", content: "Qualyx — QA & Quality Engineering Services" },
+      { name: "author", content: "Yathar Test" },
+      { property: "og:title", content: "Yathar Test — QA & Quality Engineering Services" },
       { property: "og:description", content: "Quality engineering for teams that ship." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

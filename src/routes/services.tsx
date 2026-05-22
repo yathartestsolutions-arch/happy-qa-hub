@@ -7,9 +7,9 @@ import { services } from "@/lib/services";
 export const Route = createFileRoute("/services")({
   head: () => ({
     meta: [
-      { title: "Services — Qualyx QA Engineering" },
-      { name: "description", content: "From automation to accessibility, explore the full range of QA services Qualyx delivers for product teams." },
-      { property: "og:title", content: "Services — Qualyx QA Engineering" },
+      { title: "Services — Yathar Test QA Engineering" },
+      { name: "description", content: "From automation to accessibility, explore the full range of QA services Yathar Test delivers for product teams." },
+      { property: "og:title", content: "Services — Yathar Test QA Engineering" },
       { property: "og:description", content: "Automation, manual, API, performance, security and AI-powered testing." },
     ],
   }),

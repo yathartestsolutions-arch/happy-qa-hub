@@ -5,9 +5,9 @@ import { Footer } from "@/components/site/Footer";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — Qualyx" },
-      { name: "description", content: "Qualyx is a senior-only QA engineering team helping product companies ship faster, safer software." },
-      { property: "og:title", content: "About — Qualyx" },
+      { title: "About — Yathar Test" },
+      { name: "description", content: "Yathar Test is a senior-only QA engineering team helping product companies ship faster, safer software." },
+      { property: "og:title", content: "About — Yathar Test" },
       { property: "og:description", content: "Senior-only QA engineering, embedded with your team." },
     ],
   }),
@@ -25,12 +25,12 @@ function AboutPage() {
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1 mx-auto max-w-5xl px-6 pt-20 pb-16">
-        <p className="text-sm font-medium text-primary uppercase tracking-wider">About Qualyx</p>
+        <p className="text-sm font-medium text-primary uppercase tracking-wider">About Yathar Test</p>
         <h1 className="mt-3 font-display text-5xl md:text-6xl font-semibold tracking-tight">
           A QA team your engineers will actually want to work with.
         </h1>
         <p className="mt-6 text-lg text-muted-foreground max-w-2xl leading-relaxed">
-          We started Qualyx after a decade of watching great products ship with avoidable defects. Our mission is simple: give product teams the quality engineering muscle they need — without the overhead of building it in-house.
+          We started Yathar Test after a decade of watching great products ship with avoidable defects. Our mission is simple: give product teams the quality engineering muscle they need — without the overhead of building it in-house.
         </p>
         <div className="mt-16 grid md:grid-cols-2 gap-4">
           {values.map((v) => (

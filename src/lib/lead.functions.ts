@@ -119,7 +119,7 @@ export const submitLead = createServerFn({ method: "POST" })
     }
     const { emailAddress } = (await profileRes.json()) as { emailAddress: string };
 
-    const subject = `New Qualyx lead — ${data.name}${data.company ? ` (${data.company})` : ""}`;
+    const subject = `New Yathar Test lead — ${data.name}${data.company ? ` (${data.company})` : ""}`;
     const html = `
       <div style="font-family:Arial,sans-serif;font-size:14px;color:#111;line-height:1.55;max-width:560px">
         <h2 style="margin:0 0 16px;font-size:18px">New contact form submission</h2>
@@ -135,12 +135,12 @@ export const submitLead = createServerFn({ method: "POST" })
         </table>
         <h3 style="margin:24px 0 8px;font-size:15px">Message</h3>
         <div style="white-space:pre-wrap;padding:12px 14px;background:#f6f7f9;border-radius:8px">${esc(data.message)}</div>
-        <p style="margin-top:24px;color:#777;font-size:12px">Sent from the Qualyx contact form.</p>
+        <p style="margin-top:24px;color:#777;font-size:12px">Sent from the Yathar Test contact form.</p>
       </div>`;
 
     const raw = encodeRFC2822(
       emailAddress,
-      `Qualyx Website <${emailAddress}>`,
+      `Yathar Test Website <${emailAddress}>`,
       subject,
       html,
       data.email,
