@@ -1,15 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { CheckCircle2 } from "lucide-react";
+import { LogoMark, Wordmark } from "./Logo";
 
 export function Header() {
   return (
     <header className="sticky top-0 z-50 backdrop-blur-xl bg-background/70 border-b border-border/60">
       <div className="mx-auto max-w-7xl px-6 h-16 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="h-8 w-8 rounded-lg bg-[image:var(--gradient-primary)] grid place-items-center text-primary-foreground">
-            <CheckCircle2 className="h-4 w-4" />
-          </div>
-          <span className="font-display font-semibold text-lg tracking-tight">Yathar Test</span>
+        <Link to="/" className="flex items-center gap-2.5 group">
+          <LogoMark className="h-8 w-8 transition-transform group-hover:rotate-[-6deg]" />
+          <Wordmark className="text-lg" />
         </Link>
         <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
           <Link to="/services" className="hover:text-foreground transition-colors">Services</Link>
