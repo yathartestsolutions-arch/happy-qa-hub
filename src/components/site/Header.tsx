@@ -13,12 +13,8 @@ export function Header() {
           <Link to="/services" className="hover:text-foreground transition-colors">Services</Link>
           <Link to="/about" className="hover:text-foreground transition-colors">About</Link>
           <Link to="/pricing" className="hover:text-foreground transition-colors">Pricing</Link>
-          <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
         </nav>
         <div className="flex items-center gap-3">
-          <Link to="/contact" className="hidden sm:inline-flex h-9 items-center px-4 text-sm font-medium text-foreground hover:text-primary transition-colors">
-            Talk to us
-          </Link>
           <Link
             to="/contact"
             className="inline-flex h-9 items-center px-4 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-90 transition-opacity"
