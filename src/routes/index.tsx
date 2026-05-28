@@ -24,7 +24,6 @@ function Index() {
       <Header />
       <main className="flex-1">
         <Hero />
-        <Stats />
         <ServicesGrid />
         <Process />
         <CTA />
@@ -70,7 +69,7 @@ function Hero() {
             </Link>
           </div>
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-            {["ISO 9001 aligned", "200+ releases shipped", "EU & US time zones"].map((t) => (
+            {["Founder-led QA", "Hands-on with your codebase", "Flexible engagements"].map((t) => (
               <span key={t} className="inline-flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-primary" /> {t}
               </span>
@@ -98,26 +97,8 @@ function Hero() {
   );
 }
 
-function Stats() {
-  const stats = [
-    { v: "98.6%", l: "Defect detection rate" },
-    { v: "3.2×", l: "Faster release cycles" },
-    { v: "120+", l: "Products tested" },
-    { v: "24/5", l: "Coverage across zones" },
-  ];
-  return (
-    <section className="border-y border-border bg-surface">
-      <div className="mx-auto max-w-7xl px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-8">
-        {stats.map((s) => (
-          <div key={s.l}>
-            <div className="font-display text-3xl md:text-4xl font-semibold tracking-tight">{s.v}</div>
-            <div className="text-sm text-muted-foreground mt-1">{s.l}</div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
+
+
 
 function ServicesGrid() {
   return (
