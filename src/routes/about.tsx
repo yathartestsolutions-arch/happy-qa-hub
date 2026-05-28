@@ -16,10 +16,10 @@ export const Route = createFileRoute("/about")({
 
 function AboutPage() {
   const values = [
-    { t: "Senior only", d: "Every engineer on your account has 7+ years of testing experience across web, mobile and APIs." },
+    { t: "Founder-led", d: "You work directly with the people building Yathar Test — no account managers, no handoffs." },
     { t: "Embedded, not arms-length", d: "We join your stand-ups, planning and retros — quality is a team sport." },
     { t: "Tooling agnostic", d: "Playwright, Cypress, Selenium, k6, Postman, Appium — we adapt to your stack." },
-    { t: "Transparent reporting", d: "Weekly dashboards, defect trends and risk heatmaps. No black boxes." },
+    { t: "Transparent reporting", d: "Clear weekly updates on what was tested, what broke and what's next. No black boxes." },
   ];
   return (
     <div className="min-h-screen flex flex-col">
@@ -30,7 +30,7 @@ function AboutPage() {
           A QA team your engineers will actually want to work with.
         </h1>
         <p className="mt-6 text-lg text-muted-foreground max-w-2xl leading-relaxed">
-          We started Yathar Test after a decade of watching great products ship with avoidable defects. Our mission is simple: give product teams the quality engineering muscle they need — without the overhead of building it in-house.
+          Yathar Test is an early-stage QA studio. We partner with a small number of product teams at a time and give them the quality engineering muscle they need — without the overhead of building it in-house.
         </p>
         <div className="mt-16 grid md:grid-cols-2 gap-4">
           {values.map((v) => (
