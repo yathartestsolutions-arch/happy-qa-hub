@@ -18,7 +18,7 @@ export const Route = createFileRoute("/pricing")({
 const tiers = [
   {
     name: "Audit",
-    price: "$2,500",
+    price: "$900",
     cadence: "one-time",
     desc: "A focused 5-day deep dive into your product's quality posture.",
     features: ["Risk-based test plan", "Tooling assessment", "Written report & roadmap", "Findings walkthrough"],
@@ -27,7 +27,7 @@ const tiers = [
   },
   {
     name: "Retainer",
-    price: "$6,900",
+    price: "$2,400",
     cadence: "per month",
     desc: "A senior QA engineer on call for regression, releases and exploratory testing.",
     features: ["1 dedicated engineer", "Up to 80 hrs / month", "Weekly reporting", "Slack & Linear integration", "Automation maintenance"],
@@ -39,7 +39,7 @@ const tiers = [
     price: "Custom",
     cadence: "scoped per quarter",
     desc: "A cross-functional QA squad embedded in your engineering org.",
-    features: ["2–6 engineers", "QA lead & strategy", "Performance & security testing", "CI/CD pipeline ownership", "On-call coverage"],
+    features: ["2–6 engineers", "QA lead & strategy", "Performance & security testing", "CI/CD pipeline ownership", "Overlapping hours with US & EU"],
     cta: "Talk to sales",
     highlight: false,
   },
@@ -53,7 +53,7 @@ function PricingPage() {
         <div className="max-w-2xl">
           <p className="text-sm font-medium text-primary uppercase tracking-wider">Pricing</p>
           <h1 className="mt-3 font-display text-5xl md:text-6xl font-semibold tracking-tight">Engagements that flex with your roadmap.</h1>
-          <p className="mt-5 text-lg text-muted-foreground">Transparent pricing. No long-term lock-in. Cancel any retainer with 30 days' notice.</p>
+          <p className="mt-5 text-lg text-muted-foreground">India-based senior QA engineers, priced for global teams. Transparent USD pricing, no long-term lock-in, cancel any retainer with 30 days' notice.</p>
         </div>
         <div className="mt-14 grid md:grid-cols-3 gap-4">
           {tiers.map((t) => (
