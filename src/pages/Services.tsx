@@ -1,22 +1,17 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { services } from "@/lib/services";
+import { useSeo } from "@/lib/useSeo";
 
-export const Route = createFileRoute("/services")({
-  head: () => ({
-    meta: [
-      { title: "Services — Yathar Test QA Engineering" },
-      { name: "description", content: "From automation to accessibility, explore the full range of QA services Yathar Test delivers for product teams." },
-      { property: "og:title", content: "Services — Yathar Test QA Engineering" },
-      { property: "og:description", content: "Automation, manual, API, performance, security and AI-powered testing." },
-    ],
-  }),
-  component: ServicesPage,
-});
-
-function ServicesPage() {
+export default function Services() {
+  useSeo({
+    title: "Services — Yathar Test QA Engineering",
+    description:
+      "From automation to accessibility, explore the full range of QA services Yathar Test delivers for product teams.",
+    ogDescription: "Automation, manual, API, performance, security and AI-powered testing.",
+  });
   return (
     <div className="min-h-screen flex flex-col">
       <Header />

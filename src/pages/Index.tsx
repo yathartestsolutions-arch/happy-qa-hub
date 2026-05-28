@@ -1,24 +1,19 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import heroImg from "@/assets/hero-qa.jpg";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { services } from "@/lib/services";
+import { useSeo } from "@/lib/useSeo";
 
-export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Yathar Test — QA & Quality Engineering Services" },
-      { name: "description", content: "End-to-end QA services: automation, manual, performance, security, accessibility and AI-powered testing for teams that ship fast." },
-      { property: "og:title", content: "Yathar Test — QA & Quality Engineering Services" },
-      { property: "og:description", content: "Ship faster with confidence. Embedded QA engineers, automation and consulting." },
-    ],
-  }),
-  component: Index,
-});
-
-function Index() {
+export default function Index() {
+  useSeo({
+    title: "Yathar Test — QA & Quality Engineering Services",
+    description:
+      "End-to-end QA services: automation, manual, performance, security, accessibility and AI-powered testing for teams that ship fast.",
+    ogDescription: "Ship faster with confidence. Embedded QA engineers, automation and consulting.",
+  });
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -96,9 +91,6 @@ function Hero() {
     </section>
   );
 }
-
-
-
 
 function ServicesGrid() {
   return (

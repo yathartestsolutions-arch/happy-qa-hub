@@ -1,28 +1,19 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { Mail, MapPin, Send, Loader2 } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { submitLead } from "@/lib/lead.functions";
-import { executeRecaptcha, isRecaptchaEnabled } from "@/lib/recaptcha";
+import { useSeo } from "@/lib/useSeo";
 
-export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Contact — Yathar Test" },
-      { name: "description", content: "Book a free QA audit or scoping call with the Yathar Test team." },
-      { property: "og:title", content: "Contact — Yathar Test" },
-      { property: "og:description", content: "Book a free QA audit with the Yathar Test team." },
-    ],
-  }),
-  component: ContactPage,
-});
+const WEB3FORMS_ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string | undefined;
 
 type Status = "idle" | "sending" | "sent" | "error";
 
-function ContactPage() {
-  const send = useServerFn(submitLead);
+export default function Contact() {
+  useSeo({
+    title: "Contact — Yathar Test",
+    description: "Book a free QA audit or scoping call with the Yathar Test team.",
+    ogDescription: "Book a free QA audit with the Yathar Test team.",
+  });
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -30,22 +21,30 @@ function ContactPage() {
     e.preventDefault();
     setStatus("sending");
     setError(null);
-    const fd = new FormData(e.currentTarget);
-    const payload = {
-      name: String(fd.get("name") || ""),
-      email: String(fd.get("email") || ""),
-      company: String(fd.get("company") || ""),
-      phone: String(fd.get("phone") || ""),
-      services: String(fd.get("services") || ""),
-      budget: String(fd.get("budget") || ""),
-      timeline: String(fd.get("timeline") || ""),
-      message: String(fd.get("message") || ""),
-    };
+
+    if (!WEB3FORMS_ACCESS_KEY) {
+      setStatus("error");
+      setError("Contact form is not configured. Set VITE_WEB3FORMS_ACCESS_KEY in your .env.");
+      return;
+    }
+
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    fd.append("access_key", WEB3FORMS_ACCESS_KEY);
+    fd.append("subject", `New Yathar Test lead — ${fd.get("name") || ""}`);
+    fd.append("from_name", "Yathar Test Website");
+
     try {
-      const recaptchaToken = (await executeRecaptcha("contact_submit")) ?? undefined;
-      await send({ data: { ...payload, recaptchaToken } });
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Submission failed");
+      }
       setStatus("sent");
-      (e.target as HTMLFormElement).reset();
+      form.reset();
     } catch (err) {
       setStatus("error");
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -68,6 +67,8 @@ function ContactPage() {
           </div>
         </div>
         <form onSubmit={onSubmit} className="p-8 rounded-3xl border border-border bg-card space-y-5">
+          {/* Web3Forms honeypot */}
+          <input type="checkbox" name="botcheck" className="hidden" style={{ display: "none" }} tabIndex={-1} autoComplete="off" />
           <div className="grid sm:grid-cols-2 gap-4">
             <Field label="Name" name="name" required />
             <Field label="Work email" name="email" type="email" required />
@@ -130,14 +131,6 @@ function ContactPage() {
           </button>
           {status === "error" && (
             <p className="text-sm text-red-600">{error ?? "Failed to send. Please try again."}</p>
-          )}
-          {isRecaptchaEnabled() && (
-            <p className="text-xs text-muted-foreground">
-              Protected by reCAPTCHA — Google's{" "}
-              <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" className="underline hover:text-foreground">Privacy Policy</a>{" "}
-              and{" "}
-              <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer" className="underline hover:text-foreground">Terms</a> apply.
-            </p>
           )}
         </form>
       </main>

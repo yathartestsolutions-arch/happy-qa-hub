@@ -1,20 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { useSeo } from "@/lib/useSeo";
 
-export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About — Yathar Test" },
-      { name: "description", content: "Yathar Test is a senior-only QA engineering team helping product companies ship faster, safer software." },
-      { property: "og:title", content: "About — Yathar Test" },
-      { property: "og:description", content: "Senior-only QA engineering, embedded with your team." },
-    ],
-  }),
-  component: AboutPage,
-});
-
-function AboutPage() {
+export default function About() {
+  useSeo({
+    title: "About — Yathar Test",
+    description:
+      "Yathar Test is an early-stage QA studio helping product companies ship faster, safer software.",
+    ogDescription: "Founder-led QA engineering, embedded with your team.",
+  });
   const values = [
     { t: "Founder-led", d: "You work directly with the people building Yathar Test — no account managers, no handoffs." },
     { t: "Embedded, not arms-length", d: "We join your stand-ups, planning and retros — quality is a team sport." },
