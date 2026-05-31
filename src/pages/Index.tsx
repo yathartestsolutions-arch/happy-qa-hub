@@ -9,7 +9,7 @@ import { useSeo } from "@/lib/useSeo";
 
 export default function Index() {
   useSeo({
-    title: "Yathar Test — QA & Quality Engineering Services",
+    title: "Yathar Test QA & Quality Engineering Services",
     description:
       "End-to-end QA services: automation, manual, performance, security, accessibility and AI-powered testing for teams that ship fast.",
     ogDescription: "Ship faster with confidence. Embedded QA engineers, automation and consulting.",
