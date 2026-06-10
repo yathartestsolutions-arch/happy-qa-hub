@@ -16,6 +16,7 @@ export function Footer() {
           <Link to="/services" className="hover:text-foreground">Services</Link>
           <Link to="/about" className="hover:text-foreground">About</Link>
           <Link to="/pricing" className="hover:text-foreground">Pricing</Link>
+          <Link to="/blog" className="hover:text-foreground">Blog</Link>
           <Link to="/contact" className="hover:text-foreground">Contact</Link>
         </div>
         <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Yathar Test. All rights reserved.</p>

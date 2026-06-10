@@ -13,6 +13,7 @@ export function Header() {
           <Link to="/services" className="hover:text-foreground transition-colors">Services</Link>
           <Link to="/about" className="hover:text-foreground transition-colors">About</Link>
           <Link to="/pricing" className="hover:text-foreground transition-colors">Pricing</Link>
+          <Link to="/blog" className="hover:text-foreground transition-colors">Blog</Link>
         </nav>
         <div className="flex items-center gap-3">
           <Link
